@@ -15,9 +15,17 @@ constant-product impact against the bar's open depth):
   long and holding through the noise.
 - So the bot buys the full $1,000 of starting cash on the first tradable bar
   and holds it to the end of the window (the harness flattens the position at
-  the last close). It trades only small $120 slices -- sell one slice, rebuy
-  it on the next bar once the sale's fill is reported -- every 16 bars, to
-  clear the 20-trade guardrail at about $0.18 per sell/rebuy cycle. Churn
+  the last close). It trades only small $110 slices -- sell one slice, rebuy
+  it on the next bar once the sale's fill is reported -- every 20 bars, to
+  clear the 20-trade guardrail at about $0.17 per sell/rebuy cycle. Fewer,
+  wider-spaced cycles than the earlier every-16-bars spacing: each cycle
+  costs ~$0.17 in fees and slippage and earns nothing, so the cheapest
+  spacing that still clears 20 trades with margin wins. The slice is $110,
+  not the $100 minimum: a $100 sale's proceeds after its 4 bps fee and
+  2 bps slippage land just under the $100 minimum notional, so its rebuy
+  could never execute and the slice sat in cash (measured: exposure fell
+  to 0.899, PnL -$2.07). $110 leaves ~$10 of headroom, so the rebuy
+  always clears the minimum. Churn
   stops after bar 225 so the last rebuy fills well before the window ends.
 
 All decisions are integer math on the bars, fills and account the harness
@@ -33,8 +41,8 @@ import makefun_bars
 
 SYMBOL = "CBBTC"
 MAX_SLIPPAGE_BPS = 100
-CHURN_EVERY = 16
-CHURN_USD = 120
+CHURN_EVERY = 20
+CHURN_USD = 110
 LAST_CHURN_SEQ = 225
 MIN_NOTIONAL = 100_000_000  # 100 USDC, in quote units
 
